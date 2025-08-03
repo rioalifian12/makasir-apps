@@ -1,0 +1,49 @@
+import { prisma } from "@/lib/prisma";
+import { NextRequest, NextResponse } from "next/server";
+
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const { id } = params;
+  const body = await req.json();
+  const { name, price, stockStatus } = body;
+
+  try {
+    const updated = await prisma.product.update({
+      where: { id },
+      data: {
+        name,
+        price: parseFloat(price),
+        stockStatus: stockStatus,
+      },
+    });
+
+    return NextResponse.json(updated);
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Failed to update product: " + error },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const { id } = params;
+
+  try {
+    await prisma.product.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({ message: "Product deleted" });
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Failed to delete product: " + error },
+      { status: 500 }
+    );
+  }
+}

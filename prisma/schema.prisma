@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(uuid())
+  name          String
+  email         String        @unique
+  password      String
+  role          Role          @default(CUSTOMER)
+  createdAt     DateTime      @default(now())
+  transactions  Transaction[]
+}
+
+model Product {
+  id               String             @id @default(uuid())
+  name             String
+  price            Float
+  stockStatus      StockStatus       @default(TERSEDIA)
+  createdAt        DateTime           @default(now())
+  transactionItems TransactionItem[] 
+}
+
+model Transaction {
+  id            String             @id @default(uuid())
+  userId        String
+  createdAt     DateTime           @default(now())
+  total         Float
+
+  user          User               @relation(fields: [userId], references: [id])
+  items         TransactionItem[]
+}
+
+model TransactionItem {
+  id             String      @id @default(uuid())
+  transactionId  String
+  productId      String
+  quantity       Int
+  subtotal       Float
+
+  transaction    Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+enum StockStatus {
+  TERSEDIA
+  HABIS
+}
